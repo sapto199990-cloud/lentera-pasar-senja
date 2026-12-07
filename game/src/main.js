@@ -1,6 +1,6 @@
 // Browser shell: input, walking, typewriter dialogue, screenshot staging.
 
-import { chooseDialogue, createState, examineItem, hintOf, hotspotAction, objectiveOf, useItemOn } from './logic.js';
+import { chooseDialogue, createState, deserializeState, examineItem, hintOf, hotspotAction, objectiveOf, serializeState, useItemOn } from './logic.js';
 import { DIALOGUES } from './scenes.js';
 import { draw, hotspotRects, H, W } from './render.js';
 import { setMuted, sfx } from './audio.js';
@@ -38,7 +38,35 @@ const ui = {
   elapsed: '0:00',
   buttons: [],
   startBtn: null,
+  continueBtn: null,
+  journal: staged ? !!staged.journal : false,
+  hasSave: false,
 };
+
+const SAVE_KEY = 'lentera-pasar-senja-save';
+function readSave() {
+  if (shot) return null;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    return raw ? deserializeState(raw) : null;
+  } catch {
+    return null;
+  }
+}
+function writeSave() {
+  if (shot) return;
+  try {
+    if (state.won) localStorage.removeItem(SAVE_KEY);
+    else localStorage.setItem(SAVE_KEY, serializeState(state, (performance.now() - state.startedAt) / 1000));
+  } catch { /* storage unavailable: play on without saving */ }
+  ui.hasSave = !!readSave();
+}
+function clearSave() {
+  if (shot) return;
+  try { localStorage.removeItem(SAVE_KEY); } catch { /* ignore */ }
+  ui.hasSave = false;
+}
+ui.hasSave = !!readSave();
 state.startedAt = performance.now();
 let winAt = 0;
 if (staged && state.won) {
@@ -62,6 +90,7 @@ function handleEvents(events) {
     if (e.type === 'win') winAt = performance.now();
   }
   ui.typeShown = 0;
+  writeSave();
 }
 
 function runHotspot(id) {
@@ -120,19 +149,36 @@ canvas.addEventListener('click', (ev) => {
   const p = toCanvas(ev);
   sfx('click');
   if (ui.title || state.won) {
+    if (inRect(p, ui.continueBtn)) {
+      const saved = readSave();
+      if (saved) {
+        state = saved;
+        state.startedAt = performance.now() - (saved.elapsedSec || 0) * 1000;
+        winAt = 0;
+        ui.title = false;
+        ui.journal = false;
+        ui.raniX = 640;
+        ui.typeShown = 0;
+      }
+      return;
+    }
     if (inRect(p, ui.startBtn)) {
       state = createState();
       state.startedAt = performance.now();
       winAt = 0;
       ui.title = false;
+      ui.journal = false;
       ui.raniX = 640;
       ui.typeShown = 0;
+      clearSave();
     }
     return;
   }
   for (const b of ui.buttons) {
     if (inRect(p, b)) {
-      if (b.label === 'Hint') {
+      if (b.label === 'Journal') {
+        ui.journal = !ui.journal;
+      } else if (b.label === 'Hint') {
         state.hintsUsed += 1;
         state.speaker = 'Rani (hint)';
         state.say = hintOf(state);
@@ -144,8 +190,10 @@ canvas.addEventListener('click', (ev) => {
         state = createState();
         state.startedAt = performance.now();
         winAt = 0;
+        ui.journal = false;
         ui.raniX = 640;
         ui.typeShown = 0;
+        clearSave();
       }
       return;
     }
@@ -188,7 +236,11 @@ window.addEventListener('keydown', (ev) => {
     }
     return;
   }
-  if (ev.key === 'Escape') state.selected = null;
+  if (ev.key === 'Escape') {
+    if (ui.journal) ui.journal = false;
+    else state.selected = null;
+  }
+  if (ev.key.toLowerCase() === 'j') ui.journal = !ui.journal;
   if (ev.key.toLowerCase() === 'h') {
     state.hintsUsed += 1;
     state.speaker = 'Rani (hint)';

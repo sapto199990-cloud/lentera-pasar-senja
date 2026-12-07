@@ -22,6 +22,10 @@ ceremony bells.
   Click the selected item again to examine it.
 - Dialogue choices are clickable (or press 1–3). Tab cycles hotspots,
   Enter uses one, H asks for a hint, Esc cancels item use.
+- The case-notes panel tracks your investigation; press J (or the Journal
+  button) for the evidence journal, where each earned clue is written up.
+- Progress saves automatically in the browser: the title screen offers
+  Continue until the case is closed.
 - Everything is drawn and sounded from code: no external files, no network.
 
 ## Run it

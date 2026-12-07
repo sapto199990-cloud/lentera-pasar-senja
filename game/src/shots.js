@@ -31,6 +31,7 @@ export function stageShot(name) {
     s.flags.crateCut = true;
     s.flags.oilTaken = true;
     s.flags.flintGiven = true;
+    s.flags.bellTaken = true;
     s.flags.bellGiven = true;
     s.flags.clueShrine = true;
     s.flags.lanternFound = true;
@@ -39,7 +40,7 @@ export function stageShot(name) {
     s.selected = 'wick';
     s.speaker = 'Pak Darma';
     s.say = 'Oil in the font, wick trimmed in the burner, then the flint. In that order, child. The lantern remembers kind hands.';
-    return { state: s, raniX: 540, showLabels: true, title: false };
+    return { state: s, raniX: 540, showLabels: true, title: false, journal: true };
   }
   if (name === 'end') {
     s.room = 'shrine';

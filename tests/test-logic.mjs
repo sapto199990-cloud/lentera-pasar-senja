@@ -5,8 +5,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  chooseDialogue, createState, hintOf, hotspotAction,
-  objectiveOf, runSolution, useItemOn,
+  checklistOf, chooseDialogue, cluesOf, createState, deserializeState,
+  hintOf, hotspotAction, objectiveOf, runSolution, serializeState, useItemOn,
 } from '../game/src/logic.js';
 import { ROOMS } from '../game/src/scenes.js';
 
@@ -104,6 +104,25 @@ for (const [id, room] of Object.entries(ROOMS)) {
   check('objective defined at start', objectiveOf(s).length > 10);
   check('hint defined at start', hintOf(s).length > 10);
   check('hint defined when solved', hintOf(solved).length > 5);
+}
+
+// 7b. Journal, checklist and save/continue
+{
+  const s = createState();
+  check('journal starts locked', cluesOf(s).every((c) => !c.found));
+  check('checklist starts undone', checklistOf(s).every((c) => !c.done));
+  hotspotAction(s, 'toStall');
+  hotspotAction(s, 'case');
+  check('case clue unlocks in journal', cluesOf(s)[0].found === true);
+  check('case step checks off', checklistOf(s)[0].done === true);
+  check('solved journal is complete', cluesOf(solved).every((c) => c.found));
+  check('solved checklist is complete', checklistOf(solved).every((c) => c.done));
+  const restored = deserializeState(serializeState(solved, 402));
+  check('save round-trips a won state', restored !== null && restored.won === true && restored.room === 'shrine');
+  check('save keeps inventory', restored.inventory.includes('flint'));
+  check('save keeps elapsed time', restored.elapsedSec === 402);
+  check('corrupt save is rejected', deserializeState('{not json') === null);
+  check('foreign save is rejected', deserializeState('{"v":9}') === null);
 }
 
 // 8. No external URLs anywhere under game/

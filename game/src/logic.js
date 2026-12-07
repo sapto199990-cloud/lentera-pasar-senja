@@ -249,6 +249,68 @@ export function examineItem(s, item) {
   say(s, 'Rani', `${ITEMS[item].name}. ${ITEMS[item].hint}`);
 }
 
+// The evidence journal: every clue Rani has actually earned, in case order.
+// Locked entries stay vague so the journal never spoils a step early.
+export function cluesOf(s) {
+  const f = s.flags;
+  return [
+    { found: !!f.caseSeen, text: 'The display case was opened from the INSIDE — a loose pane, not a break-in. The thief held the inside key.' },
+    { found: !!f.flintGiven, text: 'Only Pak Darma holds the inside key. Bimo handed over Darma\'s flint striker for safekeeping.' },
+    { found: !!f.bellTaken, text: 'Momo\'s brass bell was hidden in Sari\'s laundry basket. A silent cat makes a nervous tea seller.' },
+    { found: !!f.clueShrine, text: 'Sandal prints and drops of lantern oil lead from the tea alley toward the shrine steps.' },
+    { found: !!f.lanternFound, text: 'The Pusaka lantern was hidden under the ceremony cloth at the shrine — moved, not stolen.' },
+    { found: !!f.oilPoured, text: 'The lantern font is full of clear oil. One step from light.' },
+    { found: !!f.wickFitted, text: 'A fresh wick is trimmed and seated in the burner. Only a spark is missing.' },
+  ];
+}
+
+export function checklistOf(s) {
+  const f = s.flags;
+  const has = (i) => s.inventory.includes(i);
+  return [
+    { done: !!f.caseSeen, label: 'Examine the display case' },
+    { done: has('oil') || !!f.oilPoured, label: 'Cut crate twine, take oil' },
+    { done: has('flint') || s.won, label: 'Tell Bimo about the inside latch' },
+    { done: !!f.bellGiven, label: 'Return Momo\'s bell to Sari' },
+    { done: !!f.clueShrine, label: 'Follow the prints to the shrine' },
+    { done: !!f.lanternFound, label: 'Uncover the Pusaka lantern' },
+    { done: s.won, label: 'Oil, then wick, then the spark' },
+  ];
+}
+
+// Save / continue: plain JSON, validated on the way back in.
+export function serializeState(s, elapsedSec) {
+  return JSON.stringify({
+    v: 1,
+    room: s.room,
+    inventory: s.inventory,
+    flags: s.flags,
+    clicks: s.clicks,
+    hintsUsed: s.hintsUsed,
+    won: s.won,
+    elapsedSec: Math.max(0, Math.round(elapsedSec || 0)),
+  });
+}
+
+export function deserializeState(json) {
+  try {
+    const d = JSON.parse(json);
+    if (!d || d.v !== 1 || !ROOMS[d.room] || !Array.isArray(d.inventory)) return null;
+    const s = createState();
+    s.room = d.room;
+    s.inventory = d.inventory.filter((i) => ITEMS[i]);
+    s.flags = d.flags && typeof d.flags === 'object' ? d.flags : {};
+    s.clicks = Number(d.clicks) || 0;
+    s.hintsUsed = Number(d.hintsUsed) || 0;
+    s.won = !!d.won;
+    s.say = objectiveOf(s);
+    s.elapsedSec = Number(d.elapsedSec) || 0;
+    return s;
+  } catch {
+    return null;
+  }
+}
+
 export const SOLUTION = [
   ['hotspot', 'toStall'],
   ['hotspot', 'case'],

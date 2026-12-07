@@ -2,6 +2,7 @@
 // Every pixel is drawn from code: dusk sky, string lights, stalls, people.
 
 import { ITEMS, ROOMS } from './scenes.js';
+import { checklistOf, cluesOf } from './logic.js';
 
 export const W = 1280;
 export const H = 720;
@@ -695,6 +696,31 @@ export function draw(ctx, s, ui) {
   const bob = ui.walking ? Math.abs(Math.sin(t * 10)) * -4 : Math.sin(t * 2) * 1.5;
   person(ctx, ui.raniX, 402, { top: '#2e7f86', hat: 'cap', bob, flip: ui.flip });
 
+  // case checklist: the investigation at a glance, always on screen
+  if (!ui.title && !s.won) {
+    const steps = checklistOf(s);
+    const pw = 308;
+    const ph = 34 + steps.length * 19;
+    ctx.fillStyle = 'rgba(16,11,32,0.82)';
+    rr(ctx, 14, 58, pw, ph, 10);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,215,106,0.5)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = '#ffd76a';
+    ctx.font = 'bold 13px Verdana, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('CASE NOTES — J for journal', 26, 79);
+    ctx.font = '12.5px Verdana, sans-serif';
+    steps.forEach((st, i) => {
+      const y = 100 + i * 19;
+      ctx.fillStyle = st.done ? '#7ac9a8' : '#8f83b8';
+      ctx.fillText(st.done ? '✓' : '·', 26, y);
+      ctx.fillStyle = st.done ? '#cfe8d8' : '#e8dff5';
+      ctx.fillText(st.label, 44, y);
+    });
+  }
+
   // hotspot hover / labels
   for (const h of hotspotRects(s)) {
     const hover = ui.hoverId === h.id;
@@ -779,6 +805,39 @@ export function draw(ctx, s, ui) {
     }
   }
 
+  // evidence journal overlay (J / Journal button)
+  if (ui.journal && !ui.title && !s.won) {
+    const jx = 772;
+    const jy = 58;
+    const jw = 494;
+    const jh = 420;
+    ctx.fillStyle = 'rgba(18,13,38,0.97)';
+    rr(ctx, jx, jy, jw, jh, 12);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd76a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#ffd76a';
+    ctx.font = 'bold 19px Georgia, serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Evidence Journal', jx + 22, jy + 34);
+    ctx.fillStyle = '#8f83b8';
+    ctx.font = '12px Verdana, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('J or Esc to close', jx + jw - 22, jy + 34);
+    let cy = jy + 64;
+    for (const clue of cluesOf(s)) {
+      ctx.fillStyle = clue.found ? '#7ac9a8' : '#5a4f7a';
+      ctx.font = 'bold 14px Verdana, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(clue.found ? '◆' : '◇', jx + 22, cy + 4);
+      ctx.fillStyle = clue.found ? '#fdf6e0' : '#8f83b8';
+      ctx.font = '13.5px Verdana, sans-serif';
+      const used = wrapText(ctx, clue.found ? clue.text : 'Not discovered yet — keep investigating.', jx + 46, cy + 4, jw - 68, 17, 3);
+      cy += used * 17 + 12;
+    }
+  }
+
   // inventory strip
   const invY = 604;
   ctx.fillStyle = 'rgba(14,10,30,0.96)';
@@ -820,7 +879,7 @@ export function draw(ctx, s, ui) {
     ctx.fillText('(empty — explore the market)', 240, invY + 62);
   }
   // buttons
-  const btns = [['Hint', 1000], [ui.muted ? 'Unmute' : 'Mute', 1090], ['Restart', 1180]];
+  const btns = [['Journal', 830], ['Hint', 922], [ui.muted ? 'Unmute' : 'Mute', 1014], ['Restart', 1106]];
   ui.buttons = [];
   for (const [label, x] of btns) {
     ctx.fillStyle = '#2e2454';
@@ -838,7 +897,7 @@ export function draw(ctx, s, ui) {
   ctx.fillStyle = '#8f83b8';
   ctx.font = '12px Verdana, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText('Tab: cycle hotspots · Enter: use · 1-3: dialogue · H: hint', W - 16, H - 10);
+  ctx.fillText('Tab: cycle hotspots · Enter: use · 1-3: dialogue · H: hint · J: journal', W - 16, H - 10);
 
   if (ui.toast) {
     ctx.font = 'bold 18px Verdana, sans-serif';
@@ -871,8 +930,20 @@ export function draw(ctx, s, ui) {
     ctx.fill();
     ctx.fillStyle = '#241a2e';
     ctx.font = 'bold 21px Verdana, sans-serif';
-    ctx.fillText('Start', 640, 534);
+    ctx.fillText(ui.hasSave ? 'New Case' : 'Start', 640, 534);
     ui.startBtn = { x: 540, y: 500, w: 200, h: 52 };
+    if (ui.hasSave) {
+      ctx.fillStyle = '#2e7f86';
+      rr(ctx, 540, 564, 200, 44, 22);
+      ctx.fill();
+      ctx.strokeStyle = '#ffd76a';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = '#fdf6e0';
+      ctx.font = 'bold 18px Verdana, sans-serif';
+      ctx.fillText('Continue', 640, 592);
+      ui.continueBtn = { x: 540, y: 564, w: 200, h: 44 };
+    } else ui.continueBtn = null;
   }
 
   if (s.won) {
