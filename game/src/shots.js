@@ -13,7 +13,7 @@ export function stageShot(name) {
     s.inventory = ['glass', 'oil'];
     s.speaker = 'Rani';
     s.say = 'The latch was opened from the INSIDE, and a shard of case glass is still warm from the loose pane. Whoever took the Pusaka had the inside key.';
-    return { state: s, raniX: 600, showLabels: true, title: false };
+    return { state: s, raniX: 462, showLabels: true, title: false };
   }
   if (name === 'dialogue') {
     s.room = 'alley';

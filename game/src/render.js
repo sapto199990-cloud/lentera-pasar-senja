@@ -150,7 +150,7 @@ function lanternShape(ctx, x, y, s, color, lit, t) {
 }
 
 function person(ctx, x, y, opt) {
-  const { skin = '#c98a5e', top = '#2e7f86', bottom = '#3a2b4d', hat = null, scarf = null, apron = false, cane = false, bob = 0, flip = false } = opt;
+  const { skin = '#c98a5e', top = '#2e7f86', bottom = '#3a2b4d', hat = null, scarf = null, apron = false, cane = false, elder = false, bob = 0, flip = false } = opt;
   const yy = y + bob;
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath();
@@ -219,6 +219,15 @@ function person(ctx, x, y, opt) {
     ctx.beginPath();
     ctx.arc(x - 6, yy - 33, 2, 0, Math.PI * 2);
     ctx.arc(x + 5, yy - 35, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (elder) {
+    ctx.fillStyle = '#d8d2c4';
+    ctx.beginPath();
+    ctx.ellipse(x, yy - 33, 15, 8, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x + (flip ? -3 : 3), yy - 8, 9, 10, 0, 0, Math.PI);
     ctx.fill();
   }
   if (cane) {
@@ -411,6 +420,17 @@ function drawAlley(ctx, s, t) {
   awning(ctx, 60, 250, 380, '#7ac9a8', '#e8dcc0');
   ctx.fillStyle = '#3d2438';
   ctx.fillRect(80, 286, 340, 200);
+  ctx.fillStyle = '#e8b84b';
+  rr(ctx, 150, 196, 180, 40, 6);
+  ctx.fill();
+  ctx.fillStyle = '#5a2418';
+  ctx.font = 'bold 22px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('TEH SARI', 240, 223);
+  lanternShape(ctx, 540, 210, 1.0, '#e8b84b', true, t);
+  lanternShape(ctx, 640, 196, 1.1, '#c95f7a', true, t);
+  lanternShape(ctx, 740, 210, 1.0, '#7ac9a8', true, t);
+  lanternShape(ctx, 1020, 200, 1.0, '#e8875a', true, t);
   // kettle with steam
   ctx.fillStyle = '#9ab3bd';
   ctx.beginPath();
@@ -426,7 +446,7 @@ function drawAlley(ctx, s, t) {
     ctx.quadraticCurveTo(160 + i * 12 + Math.sin(t * 2 + i) * 4, 382, 172 + i * 12, 362);
     ctx.stroke();
   }
-  person(ctx, 355, 404, { top: '#7ac9a8', scarf: '#e8b84b', hat: 'bun' });
+  person(ctx, 355, 404, { top: '#7ac9a8', scarf: '#c95f7a', hat: 'bun' });
   doorway(ctx, 36, 320, '← STALL');
   doorway(ctx, 1156, 310, 'SHRINE →');
   // basket + cat
@@ -496,10 +516,14 @@ function drawAlley(ctx, s, t) {
 
 function drawShrine(ctx, s, t) {
   // steps
-  ctx.fillStyle = '#5a4356';
-  ctx.fillRect(420, 470, 440, 22);
-  ctx.fillRect(460, 440, 360, 22);
-  ctx.fillRect(500, 410, 280, 22);
+  ctx.fillStyle = '#7a5a72';
+  ctx.fillRect(420, 452, 440, 22);
+  ctx.fillRect(460, 424, 360, 22);
+  ctx.fillRect(500, 396, 280, 22);
+  ctx.fillStyle = 'rgba(255,215,106,0.35)';
+  ctx.fillRect(420, 452, 440, 4);
+  ctx.fillRect(460, 424, 360, 4);
+  ctx.fillRect(500, 396, 280, 4);
   // stand + lantern
   ctx.fillStyle = '#3a2b3d';
   ctx.fillRect(628, 330, 24, 86);
@@ -561,7 +585,7 @@ function drawShrine(ctx, s, t) {
     ctx.fill();
     ctx.fillRect(bx - 12, 268, 24, 5);
   }
-  person(ctx, 955, 404, { top: '#6b5a8a', cane: true, flip: true, skin: '#b57a52' });
+  person(ctx, 955, 404, { top: '#6b5a8a', cane: true, elder: true, flip: true, skin: '#b57a52' });
   doorway(ctx, 36, 320, '← ALLEY');
   if (s.won) {
     for (let i = 0; i < 8; i++) lanternShape(ctx, 120 + i * 150, 170, 1.1, ['#e8b84b', '#c95f7a', '#7ac9a8'][i % 3], true, t);
@@ -660,6 +684,12 @@ export function draw(ctx, s, ui) {
   ROOM_DRAW[s.room](ctx, s, t);
   ground(ctx);
   stringLights(ctx, t, s.won);
+  // fireflies drifting over the market
+  for (let i = 0; i < 14; i++) {
+    const fx = (i * 197 + Math.sin(t * 0.7 + i * 2.3) * 26 + W) % W;
+    const fy = 300 + ((i * 53) % 160) + Math.cos(t * 0.9 + i) * 10;
+    glowDot(ctx, fx, fy, 2.2, 'rgba(255,220,130,0.5)');
+  }
 
   // Rani
   const bob = ui.walking ? Math.abs(Math.sin(t * 10)) * -4 : Math.sin(t * 2) * 1.5;
@@ -861,7 +891,7 @@ export function draw(ctx, s, ui) {
     ctx.fillText('The Market Shines Again', 640, 310);
     ctx.fillStyle = '#fdf6e0';
     ctx.font = '17px Verdana, sans-serif';
-    wrapText(ctx, 'Pak Darma rings the bells, Bimo weeps into his apron, and Momo jingles past the tea stall. The Pusaka lantern burns gold over Pasar Senja — case closed, Inspector Rani.', 360, 346, 560, 24, 4);
+    wrapText(ctx, 'Pak Darma rings the bells, Bimo weeps into his apron, and Momo jingles past the tea stall. The Pusaka lantern burns gold over Pasar Senja — case closed, Inspector Rani.', 640, 346, 560, 24, 4);
     ctx.fillStyle = '#cdbfe8';
     ctx.font = '15px Verdana, sans-serif';
     ctx.fillText(`Time ${ui.elapsed} · Clicks ${s.clicks} · Hints ${s.hintsUsed}`, 640, 452);

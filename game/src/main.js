@@ -41,6 +41,10 @@ const ui = {
 };
 state.startedAt = performance.now();
 let winAt = 0;
+if (staged && state.won) {
+  winAt = performance.now();
+  state.startedAt = winAt - 402000;
+}
 
 function fmtElapsed() {
   const end = winAt || performance.now();

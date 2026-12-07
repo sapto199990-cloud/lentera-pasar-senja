@@ -50,7 +50,7 @@ export const ROOMS = {
     name: 'Shrine Steps',
     intro: 'The ceremony ground. The great lantern stand waits, dark.',
     hotspots: [
-      { id: 'shrineLantern', label: 'Covered lantern', verb: 'Examine', x: 540, y: 240, w: 200, h: 240, walkX: 560 },
+      { id: 'shrineLantern', label: 'Pusaka lantern', verb: 'Examine', x: 540, y: 240, w: 200, h: 240, walkX: 560 },
       { id: 'darma', label: 'Pak Darma', verb: 'Talk to', x: 900, y: 300, w: 110, h: 190, walkX: 870 },
       { id: 'bells', label: 'Shrine bells', verb: 'Ring', x: 180, y: 220, w: 150, h: 180, walkX: 300 },
       { id: 'toAlley2', label: 'Tea alley', verb: 'Go to', x: 30, y: 330, w: 110, h: 200, walkX: 120 },
