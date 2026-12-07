@@ -339,11 +339,20 @@ function drawStall(ctx, s, t) {
   ctx.fillStyle = '#5a3a2a';
   ctx.fillRect(130, 300, 480, 10);
   ctx.fillRect(800, 300, 340, 10);
-  for (let i = 0; i < 7; i++) {
-    ctx.fillStyle = ['#c95f7a', '#7ac9a8', '#e8b84b', '#9a7ac9'][i % 4];
-    rr(ctx, 150 + i * 66, 272, 30, 28, 5);
+  // shelf bottles and jars with necks and lids, on both stalls
+  const jarCols = ['#c95f7a', '#7ac9a8', '#e8b84b', '#9a7ac9'];
+  const shelfJar = (x, col, tall) => {
+    ctx.fillStyle = col;
+    rr(ctx, x, 300 - tall, 26, tall, 5);
     ctx.fill();
-  }
+    ctx.fillRect(x + 8, 300 - tall - 8, 10, 8);
+    ctx.fillStyle = '#e8dcc0';
+    ctx.fillRect(x + 6, 300 - tall - 12, 14, 5);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(x + 5, 300 - tall + 5, 5, tall - 12);
+  };
+  for (let i = 0; i < 7; i++) shelfJar(150 + i * 66, jarCols[i % 4], 24 + (i % 3) * 6);
+  for (let i = 0; i < 5; i++) shelfJar(820 + i * 64, jarCols[(i + 1) % 4], 22 + (i % 3) * 7);
   ctx.fillStyle = '#6b4632';
   ctx.fillRect(110, 452, 520, 28);
   ctx.fillRect(780, 452, 380, 28);
@@ -421,24 +430,44 @@ function drawAlley(ctx, s, t) {
   awning(ctx, 60, 250, 380, '#7ac9a8', '#e8dcc0');
   ctx.fillStyle = '#3d2438';
   ctx.fillRect(80, 286, 340, 200);
+  // stall sign on the stall front, below the awning — clear of the
+  // case-notes panel in the top-left corner
   ctx.fillStyle = '#e8b84b';
-  rr(ctx, 150, 196, 180, 40, 6);
+  rr(ctx, 150, 300, 180, 36, 6);
   ctx.fill();
+  ctx.strokeStyle = '#8a5a1e';
+  ctx.lineWidth = 2;
+  ctx.stroke();
   ctx.fillStyle = '#5a2418';
-  ctx.font = 'bold 22px Georgia, serif';
+  ctx.font = 'bold 21px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('TEH SARI', 240, 223);
+  ctx.fillText('TEH SARI', 240, 325);
   lanternShape(ctx, 540, 210, 1.0, '#e8b84b', true, t);
   lanternShape(ctx, 640, 196, 1.1, '#c95f7a', true, t);
   lanternShape(ctx, 740, 210, 1.0, '#7ac9a8', true, t);
   lanternShape(ctx, 1020, 200, 1.0, '#e8875a', true, t);
-  // kettle with steam
+  // kettle with steam: body, spout, handle and lid knob
   ctx.fillStyle = '#9ab3bd';
   ctx.beginPath();
   ctx.ellipse(180, 448, 46, 34, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(220, 436);
+  ctx.lineTo(248, 416);
+  ctx.lineTo(252, 428);
+  ctx.lineTo(226, 452);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#6e8894';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(180, 428, 30, Math.PI * 1.15, Math.PI * 1.85);
+  ctx.stroke();
   ctx.fillStyle = '#6e8894';
   ctx.fillRect(166, 408, 28, 12);
+  ctx.beginPath();
+  ctx.arc(180, 406, 6, 0, Math.PI * 2);
+  ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.75)';
   ctx.lineWidth = 3;
   for (let i = 0; i < 3; i++) {
@@ -487,9 +516,19 @@ function drawAlley(ctx, s, t) {
   ctx.lineTo(824, 438);
   ctx.lineTo(830, 452);
   ctx.fill();
+  // moonlit rim so Momo reads against the dark alley, plus both eyes
+  ctx.strokeStyle = 'rgba(255,224,160,0.45)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(812, 468, 17, Math.PI * 1.05, Math.PI * 1.9);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(775, 484, 44, 22, 0, Math.PI * 1.1, Math.PI * 1.75);
+  ctx.stroke();
   ctx.fillStyle = '#e8b84b';
   ctx.beginPath();
   ctx.arc(818, 468, 3, 0, Math.PI * 2);
+  ctx.arc(806, 468, 3, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#3a2b3d';
   ctx.lineWidth = 6;
@@ -697,12 +736,51 @@ export function draw(ctx, s, ui) {
   person(ctx, ui.raniX, 402, { top: '#2e7f86', hat: 'cap', bob, flip: ui.flip });
 
   // case checklist: the investigation at a glance, always on screen
-  if (!ui.title && !s.won) {
+  const panel = (!ui.title && !s.won)
+    ? { x: 14, y: 58, w: 308, h: 34 + checklistOf(s).length * 19 }
+    : null;
+  // hotspot hover / labels — hidden while a modal layer (dialogue choices
+  // or the evidence journal) owns the screen, so labels never collide
+  // with choice pills or sit ghosted behind the journal panel
+  const modal = (s.dialogue && ui.dialogueNode) || ui.journal;
+  for (const h of modal ? [] : hotspotRects(s)) {
+    const hover = ui.hoverId === h.id;
+    const kb = ui.kbId === h.id;
+    if (hover || kb || ui.showLabels) {
+      ctx.strokeStyle = hover || kb ? '#ffd76a' : 'rgba(255,215,106,0.55)';
+      ctx.lineWidth = hover || kb ? 3 : 2;
+      ctx.setLineDash(hover || kb ? [] : [6, 5]);
+      rr(ctx, h.x, h.y, h.w, h.h, 10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const label = `${h.verb} ${h.label}`;
+      ctx.font = 'bold 15px Verdana, sans-serif';
+      const tw = ctx.measureText(label).width + 18;
+      let lx = Math.max(8, Math.min(W - tw - 8, h.x + h.w / 2 - tw / 2));
+      let ly = Math.max(56, h.y - 34);
+      // keep the label pill clear of the case-notes panel
+      if (panel && lx < panel.x + panel.w && lx + tw > panel.x && ly < panel.y + panel.h && ly + 26 > panel.y) {
+        if (panel.x + panel.w + 8 + tw <= W - 8) lx = panel.x + panel.w + 8;
+        else ly = panel.y + panel.h + 6;
+      }
+      ctx.fillStyle = 'rgba(20,14,36,0.92)';
+      rr(ctx, lx, ly, tw, 26, 13);
+      ctx.fill();
+      ctx.strokeStyle = '#ffd76a';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = '#ffeec2';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, lx + tw / 2, ly + 18);
+    }
+  }
+
+  // case-notes panel drawn last among scene layers so its text stays
+  // readable over hotspot outlines that pass behind it
+  if (panel) {
     const steps = checklistOf(s);
-    const pw = 308;
-    const ph = 34 + steps.length * 19;
-    ctx.fillStyle = 'rgba(16,11,32,0.82)';
-    rr(ctx, 14, 58, pw, ph, 10);
+    ctx.fillStyle = 'rgba(16,11,32,0.9)';
+    rr(ctx, panel.x, panel.y, panel.w, panel.h, 10);
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,215,106,0.5)';
     ctx.lineWidth = 1.4;
@@ -719,34 +797,6 @@ export function draw(ctx, s, ui) {
       ctx.fillStyle = st.done ? '#cfe8d8' : '#e8dff5';
       ctx.fillText(st.label, 44, y);
     });
-  }
-
-  // hotspot hover / labels
-  for (const h of hotspotRects(s)) {
-    const hover = ui.hoverId === h.id;
-    const kb = ui.kbId === h.id;
-    if (hover || kb || ui.showLabels) {
-      ctx.strokeStyle = hover || kb ? '#ffd76a' : 'rgba(255,215,106,0.55)';
-      ctx.lineWidth = hover || kb ? 3 : 2;
-      ctx.setLineDash(hover || kb ? [] : [6, 5]);
-      rr(ctx, h.x, h.y, h.w, h.h, 10);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      const label = `${h.verb} ${h.label}`;
-      ctx.font = 'bold 15px Verdana, sans-serif';
-      const tw = ctx.measureText(label).width + 18;
-      const lx = Math.max(8, Math.min(W - tw - 8, h.x + h.w / 2 - tw / 2));
-      const ly = Math.max(56, h.y - 34);
-      ctx.fillStyle = 'rgba(20,14,36,0.92)';
-      rr(ctx, lx, ly, tw, 26, 13);
-      ctx.fill();
-      ctx.strokeStyle = '#ffd76a';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.fillStyle = '#ffeec2';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, lx + tw / 2, ly + 18);
-    }
   }
 
   // top bar: title + objective
@@ -767,8 +817,9 @@ export function draw(ctx, s, ui) {
   ctx.font = '14px Verdana, sans-serif';
   ctx.fillText(ROOMS[s.room].name, W - 16, 30);
 
-  // dialogue / narration box
+  // dialogue / narration box (hidden under the win screen)
   const boxY = 492;
+  if (!s.won) {
   ctx.fillStyle = 'rgba(18,13,38,0.94)';
   rr(ctx, 16, boxY, W - 32, 102, 12);
   ctx.fill();
@@ -783,6 +834,7 @@ export function draw(ctx, s, ui) {
   ctx.font = '17px Verdana, sans-serif';
   const shown = ui.typeText;
   wrapText(ctx, shown, 36, boxY + 54, W - 110, 22, 2);
+  }
 
   if (s.dialogue) {
     const node = ui.dialogueNode;
