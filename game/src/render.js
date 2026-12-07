@@ -265,10 +265,11 @@ function person(ctx, x, y, opt) {
     ctx.arc(mx - 2, my - 6, 5, Math.PI * 1.1, Math.PI * 1.5);
     ctx.stroke();
   }
-  // hair behind the face (bob), then the head
+  // hair behind the face (bob), then the head: side panels frame the
+  // face and stop at the chin, so the bob never reads as a beard
   if (hair === 'bob') {
     ctx.fillStyle = '#2a1c33';
-    rr(ctx, x - 19, yy - 42, 38, 46, 16);
+    rr(ctx, x - 20, yy - 42, 40, 35, 15);
     ctx.fill();
   }
   ctx.fillStyle = skin;
@@ -295,9 +296,9 @@ function person(ctx, x, y, opt) {
   ctx.arc(x + 11, yy - 16, 3.6, 0, Math.PI * 2);
   ctx.fill();
   if (elder) {
-    // round spectacles and a fuller beard
-    ctx.strokeStyle = '#d8d2c4';
-    ctx.lineWidth = 2;
+    // round spectacles with dark rims so they read on skin, plus beard
+    ctx.strokeStyle = '#3a2b1e';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(x + ex - 6, yy - 23, 6.5, 0, Math.PI * 2);
     ctx.arc(x + ex + 6, yy - 23, 6.5, 0, Math.PI * 2);
@@ -342,6 +343,10 @@ function person(ctx, x, y, opt) {
     ctx.fill();
     ctx.fillRect(x - 19, yy - 30, 8, 37);
     ctx.fillRect(x + 11, yy - 30, 8, 26);
+    // a knot at the side so the scarf reads as cloth, not hair
+    ctx.beginPath();
+    ctx.arc(x + 16, yy - 12, 4.5, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#ffd76a';
     ctx.beginPath();
     ctx.arc(x - 8, yy - 36, 2, 0, Math.PI * 2);
@@ -390,51 +395,67 @@ function drawGate(ctx, s, t) {
   ctx.fillStyle = '#7a3b4a';
   rr(ctx, 40, 180, 570, 42, 8);
   ctx.fill();
-  // banner, hung clear of the case-notes panel in the top-left corner
+  // banner, hung clear of the case-notes panel in the top-left corner,
+  // tall enough that the subtitle sits inside the cloth
   ctx.fillStyle = '#e8b84b';
-  rr(ctx, 340, 126, 300, 52, 6);
+  rr(ctx, 340, 118, 300, 58, 6);
   ctx.fill();
   ctx.fillStyle = '#5a2418';
   ctx.font = 'bold 24px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('PASAR SENJA', 490, 160);
-  ctx.font = '13px Georgia, serif';
-  ctx.fillText('forty festivals of light', 490, 174);
-  // notice board
+  ctx.fillText('PASAR SENJA', 490, 150);
+  ctx.font = '12px Georgia, serif';
+  ctx.fillText('forty festivals of light', 490, 168);
+  // notice board on two legs, the notice pinned over most of the board
+  ctx.fillStyle = '#5a3a2a';
+  ctx.fillRect(486, 436, 10, 54);
+  ctx.fillRect(574, 436, 10, 54);
   ctx.fillStyle = '#6b4632';
   rr(ctx, 470, 320, 130, 120, 6);
   ctx.fill();
   ctx.fillStyle = '#f2e4c4';
-  ctx.fillRect(484, 336, 102, 66);
+  ctx.fillRect(484, 334, 102, 92);
+  ctx.fillStyle = '#b8452e';
+  ctx.beginPath();
+  ctx.arc(535, 342, 3.5, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = '#5a3a2a';
   ctx.font = 'bold 13px Georgia, serif';
-  ctx.fillText('CEREMONY', 535, 356);
+  ctx.fillText('CEREMONY', 535, 364);
   ctx.font = '11px Georgia, serif';
-  ctx.fillText('at dusk · Keeper', 535, 374);
-  ctx.fillText('Pak Darma', 535, 390);
-  // crate
+  ctx.fillText('at dusk · Keeper', 535, 382);
+  ctx.fillText('Pak Darma', 535, 398);
+  ctx.fillStyle = 'rgba(90,58,42,0.5)';
+  ctx.fillRect(496, 408, 78, 3);
+  ctx.fillRect(504, 416, 62, 3);
+  // crate, its base clear of the dialogue box
   ctx.fillStyle = '#8a5f3a';
-  rr(ctx, 180, 430, 170, 90, 5);
+  rr(ctx, 180, 424, 170, 68, 5);
   ctx.fill();
   ctx.strokeStyle = '#5f3f26';
   ctx.lineWidth = 4;
-  ctx.strokeRect(180, 430, 170, 90);
+  ctx.strokeRect(180, 424, 170, 68);
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(180, 475);
-  ctx.lineTo(350, 475);
+  ctx.moveTo(180, 441);
+  ctx.lineTo(350, 441);
   ctx.stroke();
+  ctx.fillStyle = 'rgba(60,36,20,0.65)';
+  ctx.font = 'bold 12px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('F E S T I V A L', 265, 484);
   if (!s.flags.crateCut) {
     ctx.strokeStyle = '#d9c9a0';
     ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(265, 428);
-    ctx.lineTo(265, 522);
-    ctx.moveTo(178, 475);
-    ctx.lineTo(352, 475);
+    ctx.moveTo(265, 422);
+    ctx.lineTo(265, 494);
+    ctx.moveTo(178, 458);
+    ctx.lineTo(352, 458);
     ctx.stroke();
   } else {
     ctx.fillStyle = '#a8763e';
-    rr(ctx, 196, 416, 138, 20, 4);
+    rr(ctx, 196, 410, 138, 20, 4);
     ctx.fill();
   }
   // Bimo stall hint east
@@ -503,15 +524,47 @@ function drawStall(ctx, s, t) {
   ctx.fillStyle = 'rgba(120,62,66,0.85)';
   rr(ctx, 538, 342, 204, 96, 4);
   ctx.fill();
+  // back panel planks and a warm pool of light where the lantern hung,
+  // so the empty space itself is the subject
+  ctx.strokeStyle = 'rgba(60,24,30,0.5)';
+  ctx.lineWidth = 2;
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(538 + i * 51, 346);
+    ctx.lineTo(538 + i * 51, 434);
+    ctx.stroke();
+  }
+  // soft warm wash behind the cushion (gradient only, no bright core —
+  // a core would read as a ball hanging in the case)
+  const caseGlow = ctx.createRadialGradient(640, 384, 6, 640, 384, 86);
+  caseGlow.addColorStop(0, 'rgba(255,196,100,0.28)');
+  caseGlow.addColorStop(1, 'rgba(255,196,100,0)');
+  ctx.fillStyle = caseGlow;
+  ctx.beginPath();
+  ctx.ellipse(640, 384, 86, 52, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // wide velvet cushion with a pressed hollow and gold tassels
   ctx.fillStyle = '#8a2f3a';
-  rr(ctx, 596, 404, 88, 26, 8);
+  rr(ctx, 556, 400, 168, 30, 9);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(40,8,14,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(640, 412, 52, 9, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#d9a441';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(600, 412);
-  ctx.lineTo(680, 412);
+  ctx.moveTo(562, 408);
+  ctx.lineTo(718, 408);
   ctx.stroke();
+  for (const tx of [560, 716]) {
+    ctx.beginPath();
+    ctx.moveTo(tx, 424);
+    ctx.lineTo(tx - 3, 434);
+    ctx.moveTo(tx + 4, 424);
+    ctx.lineTo(tx + 5, 434);
+    ctx.stroke();
+  }
   ctx.strokeStyle = '#d9c9a0';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -519,6 +572,13 @@ function drawStall(ctx, s, t) {
   ctx.lineTo(640, 362);
   ctx.arc(640, 368, 6, Math.PI * 1.1, Math.PI * 2.1);
   ctx.stroke();
+  // the inside latch lever, lifted open on the inner frame
+  ctx.fillStyle = '#d9a441';
+  rr(ctx, 716, 376, 12, 5, 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(722, 378, 3.5, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = 'rgba(190,225,235,0.22)';
   rr(ctx, 532, 336, 216, 108, 6);
   ctx.fill();
@@ -533,24 +593,21 @@ function drawStall(ctx, s, t) {
   ctx.strokeStyle = '#d9c9a0';
   ctx.lineWidth = 4;
   ctx.strokeRect(532, 336, 216, 108);
-  ctx.strokeStyle = 'rgba(240,250,255,0.85)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(580, 340);
-  ctx.lineTo(610, 390);
-  ctx.lineTo(596, 420);
-  ctx.moveTo(610, 390);
-  ctx.lineTo(648, 402);
-  ctx.moveTo(610, 390);
-  ctx.lineTo(586, 404);
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,246,216,0.9)';
+  // one loose pane sits slightly ajar in its frame, and the crack is a
+  // small corner star where the pane was worried loose — not a clock face
+  ctx.strokeStyle = 'rgba(240,250,255,0.55)';
   ctx.lineWidth = 1.6;
+  ctx.strokeRect(545, 343, 96, 94);
+  ctx.strokeStyle = 'rgba(240,250,255,0.85)';
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.moveTo(610, 382);
-  ctx.lineTo(610, 398);
-  ctx.moveTo(602, 390);
-  ctx.lineTo(618, 390);
+  ctx.moveTo(556, 348);
+  ctx.lineTo(578, 372);
+  ctx.lineTo(566, 388);
+  ctx.moveTo(578, 372);
+  ctx.lineTo(598, 380);
+  ctx.moveTo(578, 372);
+  ctx.lineTo(560, 366);
   ctx.stroke();
   ctx.fillStyle = '#d9a441';
   ctx.beginPath();
@@ -571,18 +628,25 @@ function drawStall(ctx, s, t) {
     ctx.closePath();
     ctx.fill();
   }
-  // toolbox
-  ctx.fillStyle = '#8a3b2e';
-  rr(ctx, 880, 466, 130, 52, 6);
+  // toolbox, sitting clear of the dialogue box so the whole box reads,
+  // in a brighter red with a dark rim against the counter
+  ctx.fillStyle = '#b8452e';
+  rr(ctx, 880, 458, 130, 34, 6);
   ctx.fill();
   ctx.strokeStyle = '#5f281e';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(884, 468);
+  ctx.lineTo(1006, 468);
+  ctx.stroke();
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(912, 466);
-  ctx.arc(945, 466, 33, Math.PI, 0);
+  ctx.moveTo(917, 458);
+  ctx.arc(945, 458, 28, Math.PI, 0);
   ctx.stroke();
-  ctx.fillStyle = '#d9c9a0';
-  ctx.fillRect(936, 486, 18, 14);
+  ctx.fillStyle = '#ffd76a';
+  ctx.fillRect(936, 469, 18, 13);
 }
 
 function drawAlley(ctx, s, t) {
@@ -605,29 +669,39 @@ function drawAlley(ctx, s, t) {
   lanternShape(ctx, 640, 196, 1.1, '#c95f7a', true, t);
   lanternShape(ctx, 740, 210, 1.0, '#7ac9a8', true, t);
   lanternShape(ctx, 1020, 200, 1.0, '#e8875a', true, t);
-  // kettle with steam: body, spout, handle and lid knob
+  // kettle on a small stove: squat body, short spout, handle, lid knob,
+  // and a coal glow under it so it reads as a working tea kettle
+  ctx.fillStyle = '#4a3548';
+  rr(ctx, 140, 470, 82, 20, 4);
+  ctx.fill();
+  glowDot(ctx, 181, 478, 9, 'rgba(255,140,60,0.55)');
   ctx.fillStyle = '#9ab3bd';
   ctx.beginPath();
-  ctx.ellipse(180, 448, 46, 34, 0, 0, Math.PI * 2);
+  ctx.ellipse(181, 450, 38, 26, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
   ctx.beginPath();
-  ctx.moveTo(220, 436);
-  ctx.lineTo(248, 416);
-  ctx.lineTo(252, 428);
-  ctx.lineTo(226, 452);
+  ctx.ellipse(168, 442, 12, 7, -0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#9ab3bd';
+  ctx.beginPath();
+  ctx.moveTo(213, 444);
+  ctx.lineTo(236, 428);
+  ctx.lineTo(240, 438);
+  ctx.lineTo(218, 456);
   ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = '#6e8894';
   ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.arc(180, 428, 30, Math.PI * 1.15, Math.PI * 1.85);
+  ctx.arc(181, 434, 24, Math.PI * 1.12, Math.PI * 1.88);
   ctx.stroke();
   ctx.fillStyle = '#5f7a86';
-  rr(ctx, 166, 408, 28, 12, 3);
+  rr(ctx, 169, 420, 24, 10, 3);
   ctx.fill();
   ctx.fillStyle = '#d9a441';
   ctx.beginPath();
-  ctx.arc(180, 405, 5, 0, Math.PI * 2);
+  ctx.arc(181, 417, 4.5, 0, Math.PI * 2);
   ctx.fill();
   // steam curls from the spout tip and the lid, kept soft and thin
   ctx.strokeStyle = 'rgba(255,255,255,0.55)';
@@ -635,86 +709,138 @@ function drawAlley(ctx, s, t) {
   ctx.lineCap = 'round';
   for (let i = 0; i < 2; i++) {
     ctx.beginPath();
-    ctx.moveTo(248 + i * 4, 420);
-    ctx.quadraticCurveTo(242 + i * 6 + Math.sin(t * 2 + i * 2) * 4, 396, 252 + i * 8, 376);
+    ctx.moveTo(237 + i * 3, 430);
+    ctx.quadraticCurveTo(232 + i * 5 + Math.sin(t * 2 + i * 2) * 4, 408, 240 + i * 7, 390);
     ctx.stroke();
   }
   ctx.beginPath();
-  ctx.moveTo(180, 400);
-  ctx.quadraticCurveTo(174 + Math.sin(t * 2 + 1) * 4, 380, 184, 364);
+  ctx.moveTo(181, 412);
+  ctx.quadraticCurveTo(176 + Math.sin(t * 2 + 1) * 4, 394, 185, 378);
   ctx.stroke();
   person(ctx, 355, 404, { top: '#7ac9a8', scarf: '#c95f7a', apron: true });
   doorway(ctx, 36, 320, '← STALL');
   doorway(ctx, 1156, 310, 'SHRINE →');
-  // basket + cat
+  // laundry basket, raised clear of the dialogue box, with a cloth
+  // draped over the rim (folds, not a plate)
   ctx.fillStyle = '#a8763e';
   ctx.beginPath();
-  ctx.moveTo(560, 446);
-  ctx.lineTo(710, 446);
-  ctx.lineTo(694, 502);
-  ctx.lineTo(576, 502);
+  ctx.moveTo(562, 442);
+  ctx.lineTo(708, 442);
+  ctx.lineTo(696, 492);
+  ctx.lineTo(574, 492);
   ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = '#7a5228';
   ctx.lineWidth = 3;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     ctx.beginPath();
-    ctx.moveTo(566, 460 + i * 12);
-    ctx.lineTo(704, 460 + i * 12);
+    ctx.moveTo(566, 456 + i * 12);
+    ctx.lineTo(704, 456 + i * 12);
     ctx.stroke();
   }
   ctx.fillStyle = '#e8dcc0';
   ctx.beginPath();
-  ctx.ellipse(635, 444, 58, 16, 0, 0, Math.PI * 2);
+  ctx.moveTo(578, 446);
+  ctx.quadraticCurveTo(635, 424, 692, 446);
+  ctx.lineTo(686, 458);
+  ctx.quadraticCurveTo(662, 448, 648, 458);
+  ctx.quadraticCurveTo(632, 447, 618, 458);
+  ctx.quadraticCurveTo(600, 449, 586, 458);
+  ctx.closePath();
   ctx.fill();
-  // Momo
-  ctx.fillStyle = '#3a2b3d';
+  ctx.strokeStyle = 'rgba(160,130,80,0.6)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.ellipse(775, 484, 44, 22, 0, 0, Math.PI * 2);
+  ctx.moveTo(612, 438);
+  ctx.lineTo(616, 452);
+  ctx.moveTo(650, 436);
+  ctx.lineTo(650, 450);
+  ctx.stroke();
+  // Momo sits upright beside the basket, fully above the dialogue box:
+  // warm tabby fur, white chest, empty collar where the bell hung
+  ctx.strokeStyle = '#6b4a3a';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(748, 488);
+  ctx.quadraticCurveTo(724, 470 + Math.sin(t * 1.6) * 4, 732, 452);
+  ctx.stroke();
+  ctx.fillStyle = '#8a5f43';
+  ctx.beginPath();
+  ctx.ellipse(780, 470, 26, 24, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f2e4c4';
+  ctx.beginPath();
+  ctx.ellipse(786, 474, 11, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(60,36,24,0.55)';
+  ctx.lineWidth = 2.5;
+  for (const sx of [764, 772]) {
+    ctx.beginPath();
+    ctx.moveTo(sx, 456);
+    ctx.quadraticCurveTo(sx - 3, 468, sx, 480);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#8a5f43';
+  ctx.beginPath();
+  ctx.arc(788, 446, 16, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(812, 468, 17, 0, Math.PI * 2);
+  ctx.moveTo(777, 436);
+  ctx.lineTo(774, 421);
+  ctx.lineTo(785, 431);
+  ctx.moveTo(797, 434);
+  ctx.lineTo(801, 420);
+  ctx.lineTo(806, 433);
   ctx.fill();
+  ctx.fillStyle = '#e8a0a8';
   ctx.beginPath();
-  ctx.moveTo(800, 456);
-  ctx.lineTo(796, 440);
-  ctx.lineTo(808, 450);
-  ctx.moveTo(820, 454);
-  ctx.lineTo(824, 438);
-  ctx.lineTo(830, 452);
+  ctx.moveTo(779, 433);
+  ctx.lineTo(777, 425);
+  ctx.lineTo(783, 431);
+  ctx.moveTo(799, 431);
+  ctx.lineTo(801, 424);
+  ctx.lineTo(804, 432);
   ctx.fill();
-  // moonlit rim so Momo reads against the dark alley, plus both eyes
-  ctx.strokeStyle = 'rgba(255,224,160,0.45)';
+  // moonlit rim, both eyes, whiskers
+  ctx.strokeStyle = 'rgba(255,224,160,0.5)';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(812, 468, 17, Math.PI * 1.05, Math.PI * 1.9);
+  ctx.arc(788, 446, 16, Math.PI * 1.05, Math.PI * 1.9);
   ctx.stroke();
+  ctx.fillStyle = '#ffd76a';
   ctx.beginPath();
-  ctx.ellipse(775, 484, 44, 22, 0, Math.PI * 1.1, Math.PI * 1.75);
-  ctx.stroke();
-  ctx.fillStyle = '#e8b84b';
-  ctx.beginPath();
-  ctx.arc(818, 468, 3, 0, Math.PI * 2);
-  ctx.arc(806, 468, 3, 0, Math.PI * 2);
+  ctx.arc(782, 446, 2.8, 0, Math.PI * 2);
+  ctx.arc(794, 446, 2.8, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#3a2b3d';
-  ctx.lineWidth = 6;
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(736, 480);
-  ctx.quadraticCurveTo(712, 462 + Math.sin(t * 1.6) * 5, 722, 442);
+  ctx.moveTo(796, 452);
+  ctx.lineTo(808, 450);
+  ctx.moveTo(796, 455);
+  ctx.lineTo(807, 457);
+  ctx.moveTo(780, 452);
+  ctx.lineTo(768, 450);
   ctx.stroke();
-  if (!s.flags.bellTaken) glowDot(ctx, 640, 438, 5, 'rgba(255,200,90,0.7)');
-  // footprints
-  ctx.fillStyle = 'rgba(30,20,30,0.75)';
+  // the empty collar — the bell is the whole point of Sari's worry
+  ctx.strokeStyle = '#b8452e';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.arc(788, 458, 11, 0.3, Math.PI - 0.3);
+  ctx.stroke();
+  if (!s.flags.bellTaken) glowDot(ctx, 640, 434, 5, 'rgba(255,200,90,0.7)');
+  // sandal prints and oil drops in the visible ground band, leading
+  // toward the shrine doorway
+  ctx.fillStyle = 'rgba(24,14,26,0.8)';
   for (let i = 0; i < 5; i++) {
     ctx.beginPath();
-    ctx.ellipse(900 + i * 36, 500 + (i % 2) * 12, 11, 6, 0.4, 0, Math.PI * 2);
+    ctx.ellipse(902 + i * 38, 480 + (i % 2) * 7, 11, 5, 0.35, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = 'rgba(255,200,110,0.8)';
+  ctx.fillStyle = 'rgba(255,200,110,0.85)';
   for (let i = 0; i < 4; i++) {
     ctx.beginPath();
-    ctx.arc(916 + i * 38, 494 + (i % 2) * 14, 3, 0, Math.PI * 2);
+    ctx.arc(920 + i * 40, 476 + (i % 2) * 8, 3, 0, Math.PI * 2);
     ctx.fill();
   }
   // a lit lantern hangs in the shrine doorway, marking the path onward
@@ -731,10 +857,29 @@ function drawShrine(ctx, s, t) {
   ctx.fillRect(420, 452, 440, 4);
   ctx.fillRect(460, 424, 360, 4);
   ctx.fillRect(500, 396, 280, 4);
-  // stand + lantern
-  ctx.fillStyle = '#3a2b3d';
-  ctx.fillRect(628, 330, 24, 86);
-  ctx.fillRect(590, 408, 100, 12);
+  // stand + lantern: a wooden tripod stand whose legs and crossbar stay
+  // visible below the lantern, so it never floats
+  ctx.strokeStyle = '#6b4632';
+  ctx.lineWidth = 9;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(640, 386);
+  ctx.lineTo(606, 448);
+  ctx.moveTo(640, 386);
+  ctx.lineTo(674, 448);
+  ctx.moveTo(640, 386);
+  ctx.lineTo(640, 448);
+  ctx.stroke();
+  ctx.strokeStyle = '#8a5f3a';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(618, 424);
+  ctx.lineTo(662, 424);
+  ctx.stroke();
+  ctx.fillStyle = '#d9a441';
+  ctx.beginPath();
+  ctx.arc(640, 384, 6, 0, Math.PI * 2);
+  ctx.fill();
   if (!s.flags.lanternFound) {
     ctx.fillStyle = '#8a6a4a';
     ctx.beginPath();
@@ -753,10 +898,14 @@ function drawShrine(ctx, s, t) {
   } else {
     const lit = s.won;
     if (lit) glowDot(ctx, 640, 320, 120, 'rgba(255,185,75,0.55)');
+    // once oil is poured the paper warms faintly — one step from light
+    else if (s.flags.oilPoured) glowDot(ctx, 640, 324, 52, 'rgba(255,190,90,0.20)');
     lanternShape(ctx, 640, 300, 3.1, lit ? '#f2c14e' : '#c9b18a', lit, t);
-    ctx.fillStyle = '#5a2418';
     ctx.font = 'bold 20px Georgia, serif';
     ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(90,36,24,0.35)';
+    ctx.fillText('PUSAKA', 641, 327);
+    ctx.fillStyle = '#5a2418';
     ctx.fillText('PUSAKA', 640, 326);
     if (s.flags.oilPoured) {
       ctx.fillStyle = '#e8b84b';
@@ -784,6 +933,13 @@ function drawShrine(ctx, s, t) {
   ctx.fillRect(180, 214, 152, 20);
   for (let i = 0; i < 3; i++) {
     const bx = 226 + i * 34;
+    // rope from the beam down to each bell
+    ctx.strokeStyle = '#c9b98f';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(bx, 232);
+    ctx.lineTo(bx, 244);
+    ctx.stroke();
     ctx.fillStyle = '#d9a441';
     ctx.beginPath();
     ctx.moveTo(bx - 10, 268);
@@ -893,8 +1049,10 @@ export function draw(ctx, s, ui) {
   const t = ui.time;
   ctx.clearRect(0, 0, W, H);
   sky(ctx, s.won);
-  ROOM_DRAW[s.room](ctx, s, t);
+  // ground first, then the room over it: ground props (footprints,
+  // basket, toolbox, crate) must not be painted over by the floor
   ground(ctx);
+  ROOM_DRAW[s.room](ctx, s, t);
   stringLights(ctx, t, s.won);
   // fireflies drifting over the market
   for (let i = 0; i < 14; i++) {
