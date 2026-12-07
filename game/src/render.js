@@ -44,7 +44,15 @@ function stringLights(ctx, t, lit) {
       const x = -10 + u * (W + 20);
       const y = row.y + Math.sin(u * Math.PI) * row.sag * 1.55;
       const tw = 0.75 + 0.25 * Math.sin(t * 2 + i * 1.7);
-      glowDot(ctx, x, y + 8, (lit ? 4.6 : 3.4) * tw, lit ? 'rgba(255,190,80,0.55)' : 'rgba(255,170,90,0.34)');
+      // a short stem joins each bulb to the wire, so the bulbs read as
+      // strung lights at play size, not loose dots
+      ctx.strokeStyle = 'rgba(20,16,40,0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y + 7);
+      ctx.stroke();
+      glowDot(ctx, x, y + 11, (lit ? 5.6 : 4.4) * tw, lit ? 'rgba(255,190,80,0.55)' : 'rgba(255,170,90,0.38)');
     }
   }
 }
@@ -548,6 +556,10 @@ function drawStall(ctx, s, t) {
   ctx.fillStyle = '#8a2f3a';
   rr(ctx, 556, 400, 168, 30, 9);
   ctx.fill();
+  // a lighter top edge so the cushion reads as padded velvet, not a bar
+  ctx.fillStyle = 'rgba(255,170,150,0.20)';
+  rr(ctx, 560, 402, 160, 8, 4);
+  ctx.fill();
   ctx.fillStyle = 'rgba(40,8,14,0.45)';
   ctx.beginPath();
   ctx.ellipse(640, 412, 52, 9, 0, 0, Math.PI * 2);
@@ -635,13 +647,23 @@ function drawStall(ctx, s, t) {
   ctx.lineTo(640, 392);
   ctx.stroke();
   if (!s.flags.caseSeen) {
-    ctx.fillStyle = 'rgba(240,250,255,0.9)';
+    // a loose shard of case glass resting on the cushion: pale and
+    // translucent with a bright edge, kept inside the frame so it
+    // reads as glass on velvet, never as a white paper wedge
+    ctx.fillStyle = 'rgba(196,228,238,0.82)';
     ctx.beginPath();
-    ctx.moveTo(700, 428);
-    ctx.lineTo(722, 444);
-    ctx.lineTo(694, 444);
+    ctx.moveTo(684, 424);
+    ctx.lineTo(706, 430);
+    ctx.lineTo(688, 433);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = 'rgba(240,250,255,0.95)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(690, 426);
+    ctx.lineTo(699, 430);
+    ctx.stroke();
   }
   // toolbox, sitting clear of the dialogue box so the whole box reads,
   // in a brighter red with a dark rim against the counter
@@ -969,6 +991,35 @@ function drawShrine(ctx, s, t) {
     ctx.beginPath();
     ctx.arc(640, 402, 7, 0, Math.PI * 2);
     ctx.fill();
+    // a tied knot at the crown with two ribbon tails, and a scalloped
+    // hem along the drape's lower edge, so the mound reads as cloth
+    // tied over the lantern rather than a smooth tent
+    ctx.fillStyle = '#a8845a';
+    ctx.beginPath();
+    ctx.arc(640, 324, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#a8845a';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(634, 330);
+    ctx.quadraticCurveTo(624, 342, 620, 356);
+    ctx.moveTo(646, 330);
+    ctx.quadraticCurveTo(656, 342, 660, 356);
+    ctx.stroke();
+    ctx.fillStyle = '#75563c';
+    for (let hx = 578; hx <= 702; hx += 18) {
+      ctx.beginPath();
+      ctx.arc(hx, 430, 9, 0, Math.PI);
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(70,48,30,0.55)';
+    ctx.lineWidth = 2;
+    for (let hx = 578; hx <= 702; hx += 18) {
+      ctx.beginPath();
+      ctx.arc(hx, 430, 9, 0, Math.PI);
+      ctx.stroke();
+    }
   } else {
     const lit = s.won;
     if (lit) glowDot(ctx, 640, 320, 120, 'rgba(255,185,75,0.55)');
@@ -1117,7 +1168,22 @@ export function hotspotRects(s) {
 
 // Dialogue choices float above the characters' heads, never across
 // their bodies: the stack's bottom edge sits just over head height.
+// Each pill is sized to its own text and centred on the stack, so a
+// short choice never stretches a wide bar across signs and scenery;
+// render and input share this one geometry.
 export const CHOICE_BOX = { x: 400, w: 640, bottom: 356 };
+const measureCtx = typeof document !== 'undefined'
+  ? document.createElement('canvas').getContext('2d')
+  : null;
+export function choicePill(text, i, n) {
+  let tw = 300;
+  if (measureCtx) {
+    measureCtx.font = 'bold 15px Verdana, sans-serif';
+    tw = measureCtx.measureText(`${i + 1}. ${text}`).width;
+  }
+  const w = Math.max(230, Math.min(CHOICE_BOX.w, Math.ceil(tw) + 48));
+  return { x: CHOICE_BOX.x + (CHOICE_BOX.w - w) / 2, y: CHOICE_BOX.bottom - n * 36 + i * 36, w, h: 30 };
+}
 
 export function draw(ctx, s, ui) {
   const t = ui.time;
@@ -1249,10 +1315,10 @@ export function draw(ctx, s, ui) {
     if (node) {
       const n = node.choices.length;
       node.choices.forEach((c, i) => {
-        const cy = CHOICE_BOX.bottom - n * 36 + i * 36;
+        const pill = choicePill(c.text, i, n);
         const hov = ui.hoverChoice === i;
         ctx.fillStyle = hov ? '#ffd76a' : 'rgba(46,36,84,0.95)';
-        rr(ctx, CHOICE_BOX.x, cy, CHOICE_BOX.w, 30, 15);
+        rr(ctx, pill.x, pill.y, pill.w, pill.h, 15);
         ctx.fill();
         ctx.strokeStyle = '#ffd76a';
         ctx.lineWidth = 1.4;
@@ -1260,7 +1326,7 @@ export function draw(ctx, s, ui) {
         ctx.fillStyle = hov ? '#241a2e' : '#ffeec2';
         ctx.font = 'bold 15px Verdana, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`${i + 1}. ${c.text}`, CHOICE_BOX.x + CHOICE_BOX.w / 2, cy + 20);
+        ctx.fillText(`${i + 1}. ${c.text}`, pill.x + pill.w / 2, pill.y + 20);
       });
     }
   }
