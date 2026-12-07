@@ -2,7 +2,7 @@
 
 import { chooseDialogue, createState, deserializeState, examineItem, hintOf, hotspotAction, objectiveOf, serializeState, useItemOn } from './logic.js';
 import { DIALOGUES } from './scenes.js';
-import { draw, hotspotRects, H, W } from './render.js';
+import { CHOICE_BOX, draw, hotspotRects, H, W } from './render.js';
 import { setMuted, sfx } from './audio.js';
 import { stageShot } from './shots.js';
 
@@ -118,7 +118,7 @@ function inRect(p, r) {
 
 function choiceRect(i) {
   const n = state.dialogue && DIALOGUES[state.dialogue] ? DIALOGUES[state.dialogue].choices.length : 0;
-  return { x: 300, y: 492 - n * 36 - 8 + i * 36, w: 680, h: 30 };
+  return { x: CHOICE_BOX.x, y: CHOICE_BOX.bottom - n * 36 + i * 36, w: CHOICE_BOX.w, h: 30 };
 }
 
 function itemAt(p) {

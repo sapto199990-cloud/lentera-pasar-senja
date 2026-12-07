@@ -18,7 +18,7 @@ export const ROOMS = {
       { id: 'bimo', label: 'Bimo, lantern keeper', verb: 'Talk to', x: 830, y: 300, w: 110, h: 190, walkX: 800 },
       { id: 'crate', label: 'Festival crate', verb: 'Examine', x: 180, y: 430, w: 170, h: 90, walkX: 300 },
       { id: 'notice', label: 'Notice board', verb: 'Read', x: 470, y: 320, w: 130, h: 120, walkX: 520 },
-      { id: 'banner', label: 'Festival banner', verb: 'Examine', x: 90, y: 120, w: 320, h: 70, walkX: 260 },
+      { id: 'banner', label: 'Festival banner', verb: 'Examine', x: 330, y: 120, w: 320, h: 70, walkX: 420 },
       { id: 'toStall', label: 'Lantern stall', verb: 'Go to', x: 1080, y: 330, w: 150, h: 200, walkX: 1040 },
     ],
   },
@@ -51,7 +51,7 @@ export const ROOMS = {
     intro: 'The ceremony ground. The great lantern stand waits, dark.',
     hotspots: [
       { id: 'shrineLantern', label: 'Pusaka lantern', verb: 'Examine', x: 540, y: 240, w: 200, h: 240, walkX: 560 },
-      { id: 'darma', label: 'Pak Darma', verb: 'Talk to', x: 900, y: 300, w: 110, h: 190, walkX: 870 },
+      { id: 'darma', label: 'Pak Darma', verb: 'Talk to', x: 715, y: 300, w: 110, h: 190, walkX: 720 },
       { id: 'bells', label: 'Shrine bells', verb: 'Ring', x: 180, y: 220, w: 150, h: 180, walkX: 300 },
       { id: 'toAlley2', label: 'Tea alley', verb: 'Go to', x: 30, y: 330, w: 110, h: 200, walkX: 120 },
     ],

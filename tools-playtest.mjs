@@ -46,7 +46,7 @@ try {
     }
   };
   const slot = (i) => [240 + i * 104 + 46, 662];
-  const choice = async () => { await click(640, 463); };
+  const choice = async () => { await click(640, 341); }; // single-choice pill centre (CHOICE_BOX)
 
   await click(640, 526); // Start
   await waitState(`__lentera.state.room === 'gate'`, 'game starts at gate');
