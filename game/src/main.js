@@ -84,7 +84,8 @@ function inRect(p, r) {
 }
 
 function choiceRect(i) {
-  return { x: 300, y: 470 + 122 + i * 36, w: 680, h: 30 };
+  const n = state.dialogue && DIALOGUES[state.dialogue] ? DIALOGUES[state.dialogue].choices.length : 0;
+  return { x: 300, y: 492 - n * 36 - 8 + i * 36, w: 680, h: 30 };
 }
 
 function itemAt(p) {
