@@ -428,34 +428,35 @@ function drawGate(ctx, s, t) {
   ctx.fillStyle = 'rgba(90,58,42,0.5)';
   ctx.fillRect(496, 408, 78, 3);
   ctx.fillRect(504, 416, 62, 3);
-  // crate, its base clear of the dialogue box
+  // crate, raised so the whole box, its FESTIVAL stamp and its hover
+  // outline sit clear of the dialogue panel (panel top is y=492)
   ctx.fillStyle = '#8a5f3a';
-  rr(ctx, 180, 424, 170, 68, 5);
+  rr(ctx, 180, 408, 170, 68, 5);
   ctx.fill();
   ctx.strokeStyle = '#5f3f26';
   ctx.lineWidth = 4;
-  ctx.strokeRect(180, 424, 170, 68);
+  ctx.strokeRect(180, 408, 170, 68);
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(180, 441);
-  ctx.lineTo(350, 441);
+  ctx.moveTo(180, 425);
+  ctx.lineTo(350, 425);
   ctx.stroke();
   ctx.fillStyle = 'rgba(60,36,20,0.65)';
   ctx.font = 'bold 12px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('F E S T I V A L', 265, 484);
+  ctx.fillText('F E S T I V A L', 265, 468);
   if (!s.flags.crateCut) {
     ctx.strokeStyle = '#d9c9a0';
     ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(265, 422);
-    ctx.lineTo(265, 490);
-    ctx.moveTo(178, 458);
-    ctx.lineTo(352, 458);
+    ctx.moveTo(265, 406);
+    ctx.lineTo(265, 474);
+    ctx.moveTo(178, 442);
+    ctx.lineTo(352, 442);
     ctx.stroke();
   } else {
     ctx.fillStyle = '#a8763e';
-    rr(ctx, 196, 410, 138, 20, 4);
+    rr(ctx, 196, 394, 138, 20, 4);
     ctx.fill();
   }
   // Bimo stall hint east
@@ -594,21 +595,35 @@ function drawStall(ctx, s, t) {
   ctx.lineWidth = 4;
   ctx.strokeRect(532, 336, 216, 108);
   // one loose pane sits slightly ajar in its frame, and the crack is a
-  // small corner star where the pane was worried loose — not a clock face
+  // spiderweb from the impact point near the pane's top corner: short
+  // radiating lines joined by two broken arcs, so it reads as cracked
+  // glass at cover size, not a stick figure
   ctx.strokeStyle = 'rgba(240,250,255,0.55)';
   ctx.lineWidth = 1.6;
   ctx.strokeRect(545, 343, 96, 94);
-  ctx.strokeStyle = 'rgba(240,250,255,0.85)';
-  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = 'rgba(240,250,255,0.9)';
+  ctx.lineWidth = 1.7;
   ctx.beginPath();
-  ctx.moveTo(556, 348);
-  ctx.lineTo(578, 372);
-  ctx.lineTo(566, 388);
-  ctx.moveTo(578, 372);
-  ctx.lineTo(598, 380);
-  ctx.moveTo(578, 372);
-  ctx.lineTo(560, 366);
+  const cx = 566;
+  const cy = 360;
+  const spokes = [[-16, -12], [4, -17], [20, -8], [24, 8], [12, 20], [-6, 22], [-18, 10], [-20, -4]];
+  for (const [dx, dy] of spokes) {
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + dx, cy + dy);
+  }
   ctx.stroke();
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 10, 0.4, 2.4);
+  ctx.moveTo(cx + 15, cy - 4);
+  ctx.arc(cx, cy, 16, -0.5, 1.8);
+  ctx.moveTo(cx - 6, cy + 21);
+  ctx.arc(cx, cy, 22, 1.2, 3.4);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(240,250,255,0.95)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = '#d9a441';
   ctx.beginPath();
   ctx.arc(640, 366, 6, 0, Math.PI * 2);
@@ -831,33 +846,53 @@ function drawAlley(ctx, s, t) {
   if (!s.flags.bellTaken) glowDot(ctx, 640, 434, 5, 'rgba(255,200,90,0.7)');
   // sandal prints and oil drops: a readable trail in the visible ground
   // band above the dialogue box, leading toward the shrine doorway.
-  // Pale dusty prints (light on dark ground) with toe marks, so a player
-  // scanning the alley can actually spot the clue the case notes name.
+  // Each print is a sandal sole — a long pale sole, a separate heel pad
+  // behind it and three toe marks ahead — alternating left and right,
+  // so the clue reads as footprints, not stones. Oil drops are small
+  // amber teardrops beside the prints, never glowing eggs on top.
   for (let i = 0; i < 5; i++) {
     const px = 898 + i * 40;
     const py = 464 + (i % 2) * 12;
-    ctx.fillStyle = 'rgba(232,214,178,0.85)';
+    const tilt = i % 2 ? -0.18 : 0.18;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(tilt);
+    ctx.fillStyle = 'rgba(236,220,186,0.92)';
+    ctx.strokeStyle = 'rgba(96,72,44,0.65)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.ellipse(px, py, 14, 6, 0.3, 0, Math.PI * 2);
+    ctx.ellipse(2, 0, 15, 6.5, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(232,214,178,0.7)';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-14, 1, 5.5, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
     for (let toe = -1; toe <= 1; toe++) {
       ctx.beginPath();
-      ctx.arc(px + 13 + toe * 2, py - 5 + Math.abs(toe) * 2, 2.2, 0, Math.PI * 2);
+      ctx.arc(18, toe * 4.5, 3 - Math.abs(toe) * 0.6, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(120,92,64,0.55)';
+    ctx.fillStyle = 'rgba(120,92,64,0.5)';
     ctx.beginPath();
-    ctx.ellipse(px - 3, py + 1, 7, 3, 0.3, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 8, 3, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
   }
   for (let i = 0; i < 4; i++) {
-    const ox = 918 + i * 40;
-    const oy = 458 + (i % 2) * 12;
-    glowDot(ctx, ox, oy, 9, 'rgba(255,200,110,0.35)');
-    ctx.fillStyle = 'rgba(255,205,120,0.95)';
+    const ox = 922 + i * 40;
+    const oy = 452 + (i % 2) * 12;
+    ctx.fillStyle = 'rgba(255,186,84,0.95)';
     ctx.beginPath();
-    ctx.arc(ox, oy, 4.2, 0, Math.PI * 2);
+    ctx.moveTo(ox, oy - 7);
+    ctx.quadraticCurveTo(ox + 4.5, oy + 1, ox + 3.4, oy + 4);
+    ctx.quadraticCurveTo(ox, oy + 7, ox - 3.4, oy + 4);
+    ctx.quadraticCurveTo(ox - 4.5, oy + 1, ox, oy - 7);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,240,200,0.9)';
+    ctx.beginPath();
+    ctx.arc(ox - 1.2, oy + 2, 1.3, 0, Math.PI * 2);
     ctx.fill();
   }
   // a lit lantern hangs in the shrine doorway, marking the path onward
@@ -1089,10 +1124,13 @@ export function draw(ctx, s, ui) {
   ctx.clearRect(0, 0, W, H);
   sky(ctx, s.won);
   // ground first, then the room over it: ground props (footprints,
-  // basket, toolbox, crate) must not be painted over by the floor
+  // basket, toolbox, crate) must not be painted over by the floor.
+  // String lights hang behind the room structures: their wires and
+  // bulbs must never cross sign text (a bulb over the banner's P made
+  // PASAR read as FASAR).
   ground(ctx);
-  ROOM_DRAW[s.room](ctx, s, t);
   stringLights(ctx, t, s.won);
+  ROOM_DRAW[s.room](ctx, s, t);
   // fireflies drifting over the market
   for (let i = 0; i < 14; i++) {
     const fx = (i * 197 + Math.sin(t * 0.7 + i * 2.3) * 26 + W) % W;
@@ -1333,8 +1371,13 @@ export function draw(ctx, s, ui) {
   }
 
   if (ui.title) {
-    ctx.fillStyle = 'rgba(10,7,24,0.82)';
+    ctx.fillStyle = 'rgba(10,7,24,0.88)';
     ctx.fillRect(0, 0, W, H);
+    // soft backing panel behind the title block, so bright scene text
+    // (the CEREMONY notice) never bleeds through the title letters
+    ctx.fillStyle = 'rgba(12,8,28,0.55)';
+    rr(ctx, 290, 236, 700, 244, 18);
+    ctx.fill();
     ctx.textAlign = 'center';
     lanternShape(ctx, 640, 150, 2.4, '#f2c14e', true, t);
     ctx.fillStyle = '#ffd76a';

@@ -16,7 +16,7 @@ export const ROOMS = {
     intro: 'Pasar Senja hums before the festival. Somewhere, a lantern is missing.',
     hotspots: [
       { id: 'bimo', label: 'Bimo, lantern keeper', verb: 'Talk to', x: 830, y: 300, w: 110, h: 190, walkX: 800 },
-      { id: 'crate', label: 'Festival crate', verb: 'Examine', x: 180, y: 430, w: 170, h: 60, walkX: 300 },
+      { id: 'crate', label: 'Festival crate', verb: 'Examine', x: 180, y: 414, w: 170, h: 60, walkX: 300 },
       { id: 'notice', label: 'Notice board', verb: 'Read', x: 470, y: 320, w: 130, h: 120, walkX: 520 },
       { id: 'banner', label: 'Festival banner', verb: 'Examine', x: 330, y: 120, w: 320, h: 70, walkX: 420 },
       { id: 'toStall', label: 'Lantern stall', verb: 'Go to', x: 1080, y: 330, w: 150, h: 160, walkX: 1040 },

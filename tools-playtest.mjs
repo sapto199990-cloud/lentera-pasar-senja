@@ -59,9 +59,9 @@ try {
   await click(85, 430); // back to gate
   await waitState(`__lentera.state.room === 'gate'`, 'back at gate');
   await click(...slot(0)); // select glass
-  await click(265, 475); // cut crate twine
+  await click(265, 444); // cut crate twine (crate raised clear of the dialogue panel in rev9)
   await waitState(`__lentera.state.flags.crateCut === true`, 'glass cuts crate twine');
-  await click(265, 475); // open crate
+  await click(265, 444); // open crate
   await waitState(`__lentera.state.inventory.includes('oil')`, 'crate gives lantern oil');
 
   await click(885, 395); // talk to Bimo
