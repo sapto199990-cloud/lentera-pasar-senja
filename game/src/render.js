@@ -449,7 +449,7 @@ function drawGate(ctx, s, t) {
     ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(265, 422);
-    ctx.lineTo(265, 494);
+    ctx.lineTo(265, 490);
     ctx.moveTo(178, 458);
     ctx.lineTo(352, 458);
     ctx.stroke();
@@ -829,18 +829,35 @@ function drawAlley(ctx, s, t) {
   ctx.arc(788, 458, 11, 0.3, Math.PI - 0.3);
   ctx.stroke();
   if (!s.flags.bellTaken) glowDot(ctx, 640, 434, 5, 'rgba(255,200,90,0.7)');
-  // sandal prints and oil drops in the visible ground band, leading
-  // toward the shrine doorway
-  ctx.fillStyle = 'rgba(24,14,26,0.8)';
+  // sandal prints and oil drops: a readable trail in the visible ground
+  // band above the dialogue box, leading toward the shrine doorway.
+  // Pale dusty prints (light on dark ground) with toe marks, so a player
+  // scanning the alley can actually spot the clue the case notes name.
   for (let i = 0; i < 5; i++) {
+    const px = 898 + i * 40;
+    const py = 464 + (i % 2) * 12;
+    ctx.fillStyle = 'rgba(232,214,178,0.85)';
     ctx.beginPath();
-    ctx.ellipse(902 + i * 38, 480 + (i % 2) * 7, 11, 5, 0.35, 0, Math.PI * 2);
+    ctx.ellipse(px, py, 14, 6, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(232,214,178,0.7)';
+    for (let toe = -1; toe <= 1; toe++) {
+      ctx.beginPath();
+      ctx.arc(px + 13 + toe * 2, py - 5 + Math.abs(toe) * 2, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(120,92,64,0.55)';
+    ctx.beginPath();
+    ctx.ellipse(px - 3, py + 1, 7, 3, 0.3, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = 'rgba(255,200,110,0.85)';
   for (let i = 0; i < 4; i++) {
+    const ox = 918 + i * 40;
+    const oy = 458 + (i % 2) * 12;
+    glowDot(ctx, ox, oy, 9, 'rgba(255,200,110,0.35)');
+    ctx.fillStyle = 'rgba(255,205,120,0.95)';
     ctx.beginPath();
-    ctx.arc(920 + i * 40, 476 + (i % 2) * 8, 3, 0, Math.PI * 2);
+    ctx.arc(ox, oy, 4.2, 0, Math.PI * 2);
     ctx.fill();
   }
   // a lit lantern hangs in the shrine doorway, marking the path onward
@@ -893,8 +910,30 @@ function drawShrine(ctx, s, t) {
     ctx.quadraticCurveTo(640, 260, 686, 430);
     ctx.closePath();
     ctx.fill();
+    // ceremony cloth tied over the lantern: fold lines running down the
+    // drape and a gold tie band across the cloth itself, so the mound
+    // reads as a covered lantern, not a bare hill
+    ctx.strokeStyle = 'rgba(70,48,30,0.55)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(640, 336);
+    ctx.quadraticCurveTo(628, 384, 620, 428);
+    ctx.moveTo(640, 336);
+    ctx.quadraticCurveTo(654, 384, 664, 428);
+    ctx.moveTo(640, 336);
+    ctx.lineTo(640, 428);
+    ctx.stroke();
     ctx.fillStyle = '#d9a441';
-    ctx.fillRect(612, 300, 56, 10);
+    ctx.beginPath();
+    ctx.moveTo(584, 396);
+    ctx.quadraticCurveTo(640, 408, 698, 396);
+    ctx.lineTo(702, 410);
+    ctx.quadraticCurveTo(640, 422, 580, 410);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(640, 402, 7, 0, Math.PI * 2);
+    ctx.fill();
   } else {
     const lit = s.won;
     if (lit) glowDot(ctx, 640, 320, 120, 'rgba(255,185,75,0.55)');
@@ -1147,9 +1186,10 @@ export function draw(ctx, s, ui) {
   ctx.font = '14px Verdana, sans-serif';
   ctx.fillText(ROOMS[s.room].name, W - 16, 30);
 
-  // dialogue / narration box (hidden under the win screen)
+  // dialogue / narration box (hidden under the win screen, and hidden
+  // on the title screen so the Start button never covers narration text)
   const boxY = 492;
-  if (!s.won) {
+  if (!s.won && !ui.title) {
   ctx.fillStyle = 'rgba(18,13,38,0.94)';
   rr(ctx, 16, boxY, W - 32, 102, 12);
   ctx.fill();

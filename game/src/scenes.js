@@ -16,10 +16,10 @@ export const ROOMS = {
     intro: 'Pasar Senja hums before the festival. Somewhere, a lantern is missing.',
     hotspots: [
       { id: 'bimo', label: 'Bimo, lantern keeper', verb: 'Talk to', x: 830, y: 300, w: 110, h: 190, walkX: 800 },
-      { id: 'crate', label: 'Festival crate', verb: 'Examine', x: 180, y: 430, w: 170, h: 90, walkX: 300 },
+      { id: 'crate', label: 'Festival crate', verb: 'Examine', x: 180, y: 430, w: 170, h: 60, walkX: 300 },
       { id: 'notice', label: 'Notice board', verb: 'Read', x: 470, y: 320, w: 130, h: 120, walkX: 520 },
       { id: 'banner', label: 'Festival banner', verb: 'Examine', x: 330, y: 120, w: 320, h: 70, walkX: 420 },
-      { id: 'toStall', label: 'Lantern stall', verb: 'Go to', x: 1080, y: 330, w: 150, h: 200, walkX: 1040 },
+      { id: 'toStall', label: 'Lantern stall', verb: 'Go to', x: 1080, y: 330, w: 150, h: 160, walkX: 1040 },
     ],
   },
   stall: {
@@ -28,9 +28,9 @@ export const ROOMS = {
     hotspots: [
       { id: 'case', label: 'Display case', verb: 'Examine', x: 520, y: 330, w: 240, h: 150, walkX: 600 },
       { id: 'lanterns', label: 'Hanging lanterns', verb: 'Examine', x: 120, y: 140, w: 380, h: 160, walkX: 320 },
-      { id: 'toolbox', label: 'Toolbox', verb: 'Examine', x: 880, y: 460, w: 130, h: 70, walkX: 900 },
-      { id: 'toGate', label: 'Market gate', verb: 'Go to', x: 30, y: 330, w: 110, h: 200, walkX: 120 },
-      { id: 'toAlley', label: 'Tea alley', verb: 'Go to', x: 1130, y: 330, w: 120, h: 200, walkX: 1090 },
+      { id: 'toolbox', label: 'Toolbox', verb: 'Examine', x: 880, y: 456, w: 130, h: 34, walkX: 900 },
+      { id: 'toGate', label: 'Market gate', verb: 'Go to', x: 30, y: 330, w: 110, h: 160, walkX: 120 },
+      { id: 'toAlley', label: 'Tea alley', verb: 'Go to', x: 1130, y: 330, w: 120, h: 160, walkX: 1090 },
     ],
   },
   alley: {
@@ -38,12 +38,12 @@ export const ROOMS = {
     intro: 'Steam, ginger and a very quiet cat.',
     hotspots: [
       { id: 'sari', label: 'Sari, tea seller', verb: 'Talk to', x: 300, y: 300, w: 110, h: 190, walkX: 360 },
-      { id: 'basket', label: 'Laundry basket', verb: 'Search', x: 560, y: 438, w: 150, h: 62, walkX: 620 },
-      { id: 'cat', label: 'Momo the cat', verb: 'Examine', x: 720, y: 442, w: 110, h: 58, walkX: 760 },
-      { id: 'prints', label: 'Footprints', verb: 'Examine', x: 880, y: 482, w: 190, h: 42, walkX: 930 },
+      { id: 'basket', label: 'Laundry basket', verb: 'Search', x: 560, y: 438, w: 150, h: 52, walkX: 620 },
+      { id: 'cat', label: 'Momo the cat', verb: 'Examine', x: 720, y: 442, w: 110, h: 48, walkX: 760 },
+      { id: 'prints', label: 'Footprints', verb: 'Examine', x: 880, y: 446, w: 190, h: 44, walkX: 930 },
       { id: 'kettle', label: 'Tea kettle', verb: 'Examine', x: 120, y: 408, w: 120, h: 82, walkX: 200 },
-      { id: 'toStall2', label: 'Lantern stall', verb: 'Go to', x: 30, y: 330, w: 110, h: 200, walkX: 120 },
-      { id: 'toShrine', label: 'Shrine steps', verb: 'Go to', x: 1150, y: 300, w: 110, h: 220, walkX: 1110 },
+      { id: 'toStall2', label: 'Lantern stall', verb: 'Go to', x: 30, y: 330, w: 110, h: 160, walkX: 120 },
+      { id: 'toShrine', label: 'Shrine steps', verb: 'Go to', x: 1150, y: 300, w: 110, h: 190, walkX: 1110 },
     ],
   },
   shrine: {
@@ -53,7 +53,7 @@ export const ROOMS = {
       { id: 'shrineLantern', label: 'Pusaka lantern', verb: 'Examine', x: 540, y: 240, w: 200, h: 240, walkX: 560 },
       { id: 'darma', label: 'Pak Darma', verb: 'Talk to', x: 715, y: 300, w: 110, h: 190, walkX: 720 },
       { id: 'bells', label: 'Shrine bells', verb: 'Ring', x: 180, y: 220, w: 150, h: 180, walkX: 300 },
-      { id: 'toAlley2', label: 'Tea alley', verb: 'Go to', x: 30, y: 330, w: 110, h: 200, walkX: 120 },
+      { id: 'toAlley2', label: 'Tea alley', verb: 'Go to', x: 30, y: 330, w: 110, h: 160, walkX: 120 },
     ],
   },
 };

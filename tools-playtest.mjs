@@ -79,7 +79,7 @@ try {
   await waitState(`__lentera.state.dialogue === 'sari_give'`, 'Sari bell dialogue opens');
   await choice();
   await waitState(`__lentera.state.inventory.includes('wick')`, 'Sari trades wick for bell');
-  await click(975, 505); // footprints
+  await click(975, 468); // footprints (visible band above the dialogue box)
   await waitState(`__lentera.state.flags.clueShrine === true`, 'footprints give shrine clue');
 
   await click(1205, 410); // shrine steps
